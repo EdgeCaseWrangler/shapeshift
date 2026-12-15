@@ -1,0 +1,47 @@
+# The Guild's checks for an app with a build step (React, Vite and the like). Copied into this
+# project by guild-kit's join-guild tool, so edit the template in guild-kit and run join-guild
+# again rather than editing this copy.
+#
+# On every push and pull request it runs the app's own tests, the shared Quality Gate on the
+# source, builds the app, then runs the Quality Gate again on the built pages, because the
+# built folder is what people actually get. Any failure turns the run red.
+#
+# It only checks; it never publishes. On a private repo, runs use the account's free monthly
+# Actions minutes (a run like this takes a minute or two).
+
+name: Guild checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:   # adds a "Run workflow" button on the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Tests, build and Quality Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install the exact versions in package-lock.json
+        run: npm ci --no-audit --no-fund
+      - name: The app's own tests
+        run: npm test
+      - name: Quality Gate on the source
+        run: node tests/quality-gate.mjs .
+        env:
+          PRIVATE_NAMES: ${{ secrets.PRIVATE_NAMES }}
+      - name: Build
+        run: npm run build
+      - name: Quality Gate on the built pages
+        run: node tests/quality-gate.mjs dist
+        env:
+          PRIVATE_NAMES: ${{ secrets.PRIVATE_NAMES }}
