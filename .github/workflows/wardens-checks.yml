@@ -1,5 +1,5 @@
-# The Guild's checks for an app with a build step (React, Vite and the like). Copied into this
-# project by guild-kit's join-guild tool, so edit the template in guild-kit and run join-guild
+# The Wardens' checks for an app with a build step (React, Vite and the like). Copied into this
+# project by guild-kit's join-wardens tool, so edit the template in guild-kit and run join-wardens
 # again rather than editing this copy.
 #
 # On every push and pull request it runs the app's own tests, the shared Quality Gate on the
@@ -9,7 +9,7 @@
 # It only checks; it never publishes. On a private repo, runs use the account's free monthly
 # Actions minutes (a run like this takes a minute or two).
 
-name: Guild checks
+name: Wardens checks
 
 on:
   push:
