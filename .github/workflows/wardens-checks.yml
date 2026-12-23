@@ -2,7 +2,7 @@
 # project by guild-kit's join-wardens tool, so edit the template in guild-kit and run join-wardens
 # again rather than editing this copy.
 #
-# On every push and pull request it runs the app's own tests, the shared Quality Gate on the
+# On every push and pull request it checks the app's libraries for known holes, runs its own tests, the shared Quality Gate on the
 # source, builds the app, then runs the Quality Gate again on the built pages, because the
 # built folder is what people actually get. Any failure turns the run red.
 #
@@ -33,6 +33,11 @@ jobs:
           node-version: 22
       - name: Install the exact versions in package-lock.json
         run: npm ci --no-audit --no-fund
+      - name: Thorne's library check (known holes in the code this app borrows)
+        # npm audit compares package-lock.json with a public list of known security holes.
+        # --omit=dev skips tools that never reach visitors; high and critical holes turn the run red.
+        # Dependabot (.github/dependabot.yml) opens the pull requests that fix them.
+        run: npm audit --omit=dev --audit-level=high
       - name: The app's own tests
         run: npm test
       - name: Quality Gate on the source
